@@ -31,3 +31,33 @@ Content-Type: application/problem+json
 $ curl -i -u admin:admin -X DELETE http://localhost:8080/api/products/1
 HTTP/1.1 204
 ```
+
+# task-3
+
+## Order ownership and method-security transcripts
+
+```text
+$ curl -i -u alice:Alice-pass-123 -X POST localhost:8080/api/orders \
+       -H 'Content-Type: application/json' -d '{"productId":2,"quantity":1}'
+HTTP/1.1 201
+Location: /api/orders/1
+Content-Type: application/json
+
+{"customer":"alice","productId":2,"quantity":1,"id":1,"status":"NEW"}
+```
+
+```text
+$ curl -i -u bob:Correct-Horse-9 localhost:8080/api/orders/1
+HTTP/1.1 403
+Content-Type: application/problem+json
+
+{"detail":"Access denied","instance":"/api/orders/1","status":403,"title":"Forbidden"}
+```
+
+```text
+$ curl -i -u admin:Admin-pass-123 localhost:8080/api/orders/1
+HTTP/1.1 200
+Content-Type: application/json
+
+{"customer":"alice","productId":2,"quantity":1,"id":1,"status":"NEW"}
+```

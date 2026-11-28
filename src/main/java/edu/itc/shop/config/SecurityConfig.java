@@ -36,6 +36,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/orders/*/ship").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             .httpBasic(Customizer.withDefaults())
@@ -52,8 +53,9 @@ public class SecurityConfig {
     @Bean
     UserDetailsService temporaryUsers() {
         return new InMemoryUserDetailsManager(
-                User.withUsername("admin").password("{noop}admin").roles("ADMIN").build(),
-                User.withUsername("alice").password("{noop}alice").roles("CUSTOMER").build());
+                User.withUsername("admin").password("{noop}Admin-pass-123").roles("ADMIN").build(),
+                User.withUsername("alice").password("{noop}Alice-pass-123").roles("CUSTOMER").build(),
+                User.withUsername("bob").password("{noop}Correct-Horse-9").roles("CUSTOMER").build());
     }
 
     private static void writeProblem(
