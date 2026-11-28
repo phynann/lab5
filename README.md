@@ -41,4 +41,4 @@ Content-Type: application/json
 delete products, authenticates other `/api/**` requests, and denies all
 remaining requests. The chain is stateless and uses consistent Problem Details
 responses for authentication and authorization failures. Temporary in-memory
-users (`admin/admin` and `alice/alice`) are for this task only.
+users (`admin`, `alice`, and `bob`) are for these exercises only.
