@@ -7,6 +7,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Service layer for product operations.
+ */
 @Service
 @Transactional
 public class ProductService {
@@ -37,5 +40,13 @@ public class ProductService {
             throw new ProductNotFoundException(id);
         }
         repository.deleteById(id);
+    }
+
+    /**
+     * Persist multiple products and flush. Used for testing unique SKU constraint.
+     */
+    @Transactional
+    public void persistAndFlush(List<Product> products) {
+        repository.saveAll(products);
     }
 }
