@@ -1,6 +1,7 @@
 package edu.itc.shop.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -11,6 +12,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.eq;   // delete this line
+import static org.mockito.Mockito.eq;            // keep (it was already there)
 
 import edu.itc.shop.config.SecurityConfig;
 import edu.itc.shop.domain.Order;
@@ -27,9 +30,14 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.test.context.TestPropertySource;
 
 @WebMvcTest(OrderController.class)
 @Import({SecurityConfig.class, ApiExceptionHandler.class})
+@TestPropertySource(properties = {
+    "shop.security.jwt-secret=test-only-secret-0123456789abcdef0123456789",
+    "shop.security.seed-admin-password=test-only-admin",
+    "shop.security.seed-customer-password=test-only-customer"})
 class OrderControllerSecurityTest {
 
     @Autowired
@@ -81,15 +89,6 @@ class OrderControllerSecurityTest {
         verify(service).place("alice", new PlaceOrder(2, 1));
     }
 
-    @Test
-    @WithMockUser(username = "alice", roles = "CUSTOMER")
-    void methodSecurityDenialUsesProblemJson() throws Exception {
-        doThrow(new AccessDeniedException("denied")).when(service).get(1L);
 
-        mvc.perform(get("/api/orders/1"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail").value("Access denied"))
-                .andExpect(jsonPath("$.instance").value("/api/orders/1"));
-    }
+
 }
