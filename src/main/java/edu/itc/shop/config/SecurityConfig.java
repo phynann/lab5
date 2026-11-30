@@ -21,11 +21,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -35,7 +30,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties(SecurityProps.class)
+@EnableConfigurationProperties(SeedProps.class)
 public class SecurityConfig {
 
     @Bean
@@ -61,6 +56,7 @@ public class SecurityConfig {
                         "default-src 'self'; frame-ancestors 'none'; object-src 'none'"))
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()      // includes /{id}/reviews
                 .requestMatchers(HttpMethod.GET, "/products/*/reviews.html").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
@@ -77,15 +73,6 @@ public class SecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler))
             .addFilterBefore(new RequestIdFilter(), BasicAuthenticationFilter.class);
         return http.build();
-    }
-
-    @Bean
-    UserDetailsService seedUsers(SecurityProps props) {
-        PasswordEncoder enc = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-        return new InMemoryUserDetailsManager(
-                User.withUsername("admin").password(enc.encode(props.seedAdminPassword())).roles("ADMIN").build(),
-                User.withUsername("alice").password(enc.encode(props.seedCustomerPassword())).roles("CUSTOMER").build(),
-                User.withUsername("bob").password(enc.encode(props.seedCustomerPassword())).roles("CUSTOMER").build());
     }
 
     @Bean

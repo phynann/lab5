@@ -2,8 +2,9 @@ package edu.itc.shop.web;
 
 import edu.itc.shop.service.OrderNotFoundException;
 import edu.itc.shop.service.ProductNotFoundException;
+import edu.itc.shop.service.UsernameTakenException;
 import java.net.URI;
-import java.util.stream.Collectors;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -19,11 +20,18 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidation(
             MethodArgumentNotValidException exception, ServletWebRequest request) {
-        String details = exception.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + " " + error.getDefaultMessage())
-                .collect(Collectors.joining(", "));
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, details, request);
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Validation failed", request);
+        problem.setProperty("errors", exception.getBindingResult().getFieldErrors().stream()
+                .map(error -> Map.of("field", error.getField(), "message", error.getDefaultMessage()))
+                .toList());
         return ResponseEntity.badRequest().body(problem);
+    }
+
+    @ExceptionHandler(UsernameTakenException.class)
+    public ResponseEntity<ProblemDetail> handleUsernameTaken(
+            UsernameTakenException exception, ServletWebRequest request) {
+        ProblemDetail problem = problem(HttpStatus.CONFLICT, exception.getMessage(), request);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     @ExceptionHandler(ProductNotFoundException.class)

@@ -61,7 +61,7 @@ public class Product {
     }
 
     private String generateSku() {
-        return "SKU-" + System.currentTimeMillis();
+        return "SKU-" + System.nanoTime();
     }
 
     /**

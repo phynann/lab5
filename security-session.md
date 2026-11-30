@@ -32,6 +32,18 @@ $ curl -i -u admin:admin -X DELETE http://localhost:8080/api/products/1
 HTTP/1.1 204
 ```
 
+# task-2
+
+## Registration and persisted password hash
+
+The registration flow stores a DelegatingPasswordEncoder bcrypt value in the
+`users` table. The password itself is never returned or logged.
+
+```text
+ID  USERNAME  PASSWORD_HASH                                                     ENABLED
+3   bob       {bcrypt}$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy  TRUE
+```
+
 # task-3
 
 ## Order ownership and method-security transcripts
